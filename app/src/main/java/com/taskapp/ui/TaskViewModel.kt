@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.viewModelScope
 import com.taskapp.alarms.AlarmScheduler
+import com.taskapp.alarms.AlarmSoundManager
 import com.taskapp.data.Task
 import com.taskapp.data.TaskDatabase
 import com.taskapp.repository.TaskRepository
@@ -38,6 +39,8 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         // Cancel alarm if task is completed
         if (isCompleted) {
             alarmScheduler.cancelAlarm(taskId)
+            // Also stop any active alarm sound immediately
+            AlarmSoundManager.stopAnyActiveAlarm()
         }
     }
 

@@ -20,13 +20,57 @@ class AlarmSoundManager(private val context: Context) {
     companion object {
         private const val TAG = "AlarmSoundManager"
         private const val ALARM_DURATION_MS = 30000L // 30 seconds
+        private var activeAlarmManager: AlarmSoundManager? = null
+        
+        // Static method to stop any active alarm from anywhere in the app
+        fun stopAnyActiveAlarm() {
+            Log.d(TAG, "stopAnyActiveAlarm() called - activeAlarmManager: $activeAlarmManager")
+            activeAlarmManager?.let { manager ->
+                Log.d(TAG, "Found active alarm manager, stopping sound...")
+                manager.stopAlarmSound()
+                activeAlarmManager = null
+                Log.d(TAG, "Active alarm manager cleared")
+            } ?: run {
+                Log.d(TAG, "No active alarm manager found to stop")
+            }
+        }
+        
+        // Alternative method that takes context for more aggressive stopping
+        fun stopAnyActiveAlarm(context: Context) {
+            Log.d(TAG, "stopAnyActiveAlarm(context) called - activeAlarmManager: $activeAlarmManager")
+            activeAlarmManager?.let { manager ->
+                Log.d(TAG, "Found active alarm manager, stopping sound...")
+                manager.stopAlarmSound()
+                activeAlarmManager = null
+                Log.d(TAG, "Active alarm manager cleared")
+            } ?: run {
+                Log.d(TAG, "No active alarm manager found - trying to stop any ringtones")
+                try {
+                    // Try to stop any ringtones that might be playing
+                    val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    val ringtone = RingtoneManager.getRingtone(context, alarmUri)
+                    if (ringtone?.isPlaying == true) {
+                        ringtone.stop()
+                        Log.d(TAG, "Stopped playing ringtone")
+                    } else {
+                        Log.d(TAG, "No ringtone is currently playing")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to stop ringtones", e)
+                }
+            }
+        }
     }
     
     fun playAlarmSound() {
         Log.d(TAG, "Starting alarm sound...")
         
         try {
-            stopAlarmSound() // Stop any existing sound
+            // Stop any existing sound
+            stopAlarmSound()
+            
+            // Set this as the active alarm manager
+            activeAlarmManager = this
             
             val alarmUri = getAlarmSoundUri()
             Log.d(TAG, "Using alarm URI: $alarmUri")
@@ -130,6 +174,12 @@ class AlarmSoundManager(private val context: Context) {
             }
         }
         mediaPlayer = null
+        
+        // Clear this as active alarm manager if it's the current one
+        if (activeAlarmManager == this) {
+            activeAlarmManager = null
+            Log.d(TAG, "Cleared active alarm manager")
+        }
     }
     
     fun checkAudioSettings(): String {

@@ -54,20 +54,12 @@ class AlarmReceiver : BroadcastReceiver() {
             val descriptionText = "Alarm notifications for task reminders"
             val importance = NotificationManager.IMPORTANCE_HIGH
             
-            // Get default alarm sound
-            val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            
-            val audioAttributes = AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .build()
-            
             val channel = NotificationChannel(ALARM_CHANNEL_ID, name, importance).apply {
                 description = descriptionText
                 enableVibration(true)
                 setShowBadge(true)
-                setSound(alarmSound, audioAttributes)
+                // Don't set sound on the channel - we'll handle sound manually
+                setSound(null, null)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
                 setBypassDnd(true) // Bypass Do Not Disturb
                 vibrationPattern = longArrayOf(0, 1000, 500, 1000, 500, 1000) // Custom vibration pattern
@@ -114,10 +106,6 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Get alarm sound URI
-        val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-
         val builder = NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("⏰ Task Alarm!")
@@ -127,7 +115,7 @@ class AlarmReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setSound(alarmSound)
+            .setSound(null)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS)
             .setAutoCancel(false) // Don't auto-cancel so it stays until user acts
             .setOngoing(false)
@@ -141,20 +129,6 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun triggerAlarmSound(context: Context) {
-        try {
-            // Get default alarm ringtone
-            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            
-            val ringtone = RingtoneManager.getRingtone(context, alarmUri)
-            ringtone?.play()
-            
-            Log.d(TAG, "Alarm sound triggered")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to play alarm sound", e)
-        }
-    }
 
     private fun triggerVibration(context: Context) {
         try {
