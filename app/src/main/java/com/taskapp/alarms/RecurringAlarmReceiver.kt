@@ -9,7 +9,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.taskapp.R
-import com.taskapp.ui.RecurringAlarmsActivity
+import com.taskapp.ui.MainActivityDrawer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,9 +44,10 @@ class RecurringAlarmReceiver : BroadcastReceiver() {
     }
 
     private fun showRecurringAlarmNotification(context: Context, alarmId: Long, alarmTitle: String) {
-        // Intent to open recurring alarms activity
-        val intent = Intent(context, RecurringAlarmsActivity::class.java).apply {
+        // Intent to open main activity with recurring alarms
+        val intent = Intent(context, MainActivityDrawer::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_recurring_alarms", true)
         }
 
         val pendingIntent: PendingIntent = PendingIntent.getActivity(

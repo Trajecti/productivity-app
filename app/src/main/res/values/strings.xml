@@ -10,4 +10,16 @@
     <string name="due_today">Due today</string>
     <string name="due_tomorrow">Due tomorrow</string>
     <string name="overdue">Overdue</string>
+    
+    <!-- Navigation Drawer -->
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">Task Manager</string>
+    <string name="nav_header_subtitle">Manage your tasks and alarms</string>
+    <string name="nav_header_desc">Navigation header</string>
+    
+    <!-- Menu items -->
+    <string name="menu_tasks">Tasks</string>
+    <string name="menu_recurring_alarms">Recurring Alarms</string>
+    <string name="menu_test_alarm">Test Alarm Sound</string>
 </resources>

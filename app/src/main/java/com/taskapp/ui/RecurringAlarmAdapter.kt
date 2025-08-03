@@ -18,7 +18,8 @@ import java.util.*
 
 class RecurringAlarmAdapter(
     private val onToggleEnabled: (RecurringAlarm, Boolean) -> Unit,
-    private val onDeleteAlarm: (RecurringAlarm) -> Unit
+    private val onDeleteAlarm: (RecurringAlarm) -> Unit,
+    private val onSnoozeAlarm: ((RecurringAlarm) -> Unit)? = null
 ) : ListAdapter<RecurringAlarm, RecurringAlarmAdapter.RecurringAlarmViewHolder>(RecurringAlarmDiffCallback()) {
 
     private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
@@ -38,6 +39,7 @@ class RecurringAlarmAdapter(
         private val timeTextView: TextView = itemView.findViewById(R.id.recurringAlarmTime)
         private val recurrenceTextView: TextView = itemView.findViewById(R.id.recurringAlarmRecurrence)
         private val enabledSwitch: Switch = itemView.findViewById(R.id.recurringAlarmSwitch)
+        private val snoozeButton: ImageButton = itemView.findViewById(R.id.snoozeRecurringAlarmButton)
         private val deleteButton: ImageButton = itemView.findViewById(R.id.deleteRecurringAlarmButton)
 
         fun bind(recurringAlarm: RecurringAlarm) {
@@ -59,6 +61,12 @@ class RecurringAlarmAdapter(
             enabledSwitch.setOnCheckedChangeListener { _, isChecked ->
                 onToggleEnabled(recurringAlarm, isChecked)
             }
+            
+            // Snooze button
+            snoozeButton.setOnClickListener {
+                onSnoozeAlarm?.invoke(recurringAlarm)
+            }
+            snoozeButton.visibility = if (onSnoozeAlarm != null) View.VISIBLE else View.GONE
             
             // Delete button
             deleteButton.setOnClickListener {

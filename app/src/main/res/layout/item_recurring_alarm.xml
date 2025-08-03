@@ -58,6 +58,19 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/snoozeRecurringAlarmButton"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/snoozeRecurringAlarmButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Snooze recurring alarm"
+            android:src="@android:drawable/ic_media_pause"
+            android:tint="@android:color/holo_orange_dark"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/deleteRecurringAlarmButton"
             app:layout_constraintTop_toTopOf="parent" />
 

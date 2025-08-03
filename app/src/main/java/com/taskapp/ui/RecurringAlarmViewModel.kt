@@ -51,4 +51,12 @@ class RecurringAlarmViewModel(application: Application) : AndroidViewModel(appli
         // Cancel the recurring alarm
         recurringAlarmScheduler.cancelRecurringAlarm(recurringAlarm.id)
     }
+
+    fun snoozeRecurringAlarm(alarmId: Long, minutes: Int) = viewModelScope.launch {
+        // Get the alarm to reschedule
+        val alarm = repository.getRecurringAlarmById(alarmId)
+        alarm?.let {
+            recurringAlarmScheduler.snoozeRecurringAlarm(alarmId, it, minutes)
+        }
+    }
 }

@@ -21,18 +21,24 @@
         android:theme="@style/Theme.TaskApp"
         tools:targetApi="31">
         <activity
-            android:name=".ui.MainActivity"
-            android:exported="true">
+            android:name=".ui.MainActivityDrawer"
+            android:exported="true"
+            android:theme="@style/Theme.TaskApp.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
+        <!-- Keep old activities for backward compatibility -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false" />
+
         <activity
             android:name=".ui.RecurringAlarmsActivity"
             android:exported="false"
-            android:parentActivityName=".ui.MainActivity" />
+            android:parentActivityName=".ui.MainActivityDrawer" />
 
         <receiver
             android:name=".alarms.AlarmReceiver"

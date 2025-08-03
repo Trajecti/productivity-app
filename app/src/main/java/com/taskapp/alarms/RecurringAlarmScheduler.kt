@@ -220,6 +220,52 @@ class RecurringAlarmScheduler(private val context: Context) {
         return alarmTime.timeInMillis
     }
     
+    fun snoozeRecurringAlarm(alarmId: Long, recurringAlarm: RecurringAlarm, minutes: Int) {
+        Log.d(TAG, "Snoozing recurring alarm: ${recurringAlarm.title} for $minutes minutes")
+        
+        val snoozeTime = Calendar.getInstance().apply {
+            add(Calendar.MINUTE, minutes)
+        }
+        
+        // Schedule a one-time alarm for the snooze
+        val requestCode = (RECURRING_ALARM_REQUEST_CODE_BASE + alarmId * 10 + 999).toInt() // Special code for snooze
+        
+        val intent = Intent(context, RecurringAlarmReceiver::class.java).apply {
+            putExtra("recurring_alarm_id", alarmId)
+            putExtra("recurring_alarm_title", "${recurringAlarm.title} (Snoozed)")
+            putExtra("recurring_alarm_time", recurringAlarm.time)
+            putExtra("is_snooze", true)
+        }
+        
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    snoozeTime.timeInMillis,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    snoozeTime.timeInMillis,
+                    pendingIntent
+                )
+            }
+            
+            Log.d(TAG, "Snoozed recurring alarm '${recurringAlarm.title}' until ${snoozeTime.time}")
+            
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Failed to schedule snooze alarm - permission denied", e)
+        }
+    }
+
     fun canScheduleExactAlarms(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             alarmManager.canScheduleExactAlarms()
