@@ -3,6 +3,7 @@ package com.taskapp.ui
 import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -57,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         setupRecyclerView()
         setupFab()
         setupTestButton()
+        setupRecurringAlarmsButton()
         observeTasks()
         checkPermissions()
     }
@@ -84,7 +86,7 @@ class MainActivity : AppCompatActivity() {
             
             // Show audio settings
             val audioInfo = alarmSoundManager.checkAudioSettings()
-            Toast.makeText(this, "Testing alarm sound...\n$audioInfo", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Testing alarm sound...\\n$audioInfo", Toast.LENGTH_LONG).show()
             
             // Test alarm sound
             alarmSoundManager.playAlarmSound()
@@ -94,6 +96,13 @@ class MainActivity : AppCompatActivity() {
                 alarmSoundManager.stopAlarmSound()
                 Toast.makeText(this, "Test alarm stopped", Toast.LENGTH_SHORT).show()
             }, 5000)
+        }
+    }
+
+    private fun setupRecurringAlarmsButton() {
+        findViewById<Button>(R.id.recurringAlarmsButton).setOnClickListener {
+            val intent = Intent(this, RecurringAlarmsActivity::class.java)
+            startActivity(intent)
         }
     }
 

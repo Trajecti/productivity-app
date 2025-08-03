@@ -29,12 +29,25 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.RecurringAlarmsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
         <receiver
             android:name=".alarms.AlarmReceiver"
             android:exported="false" />
 
         <receiver
             android:name=".alarms.TaskActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarms.RecurringAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".alarms.RecurringAlarmActionReceiver"
             android:exported="false" />
 
         <receiver

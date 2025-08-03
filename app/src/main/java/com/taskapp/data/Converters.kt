@@ -23,4 +23,14 @@ class Converters {
     fun toPriority(value: Int): Priority {
         return Priority.fromValue(value)
     }
+
+    @TypeConverter
+    fun fromRecurrenceType(recurrenceType: RecurrenceType): String {
+        return recurrenceType.name
+    }
+
+    @TypeConverter
+    fun toRecurrenceType(value: String): RecurrenceType {
+        return RecurrenceType.valueOf(value)
+    }
 }
