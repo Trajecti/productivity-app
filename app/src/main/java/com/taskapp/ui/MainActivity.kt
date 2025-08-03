@@ -6,6 +6,8 @@ import android.app.TimePickerDialog
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.widget.Button
@@ -23,6 +25,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.taskapp.R
 import com.taskapp.alarms.AlarmScheduler
+import com.taskapp.alarms.AlarmSoundManager
 import com.taskapp.data.Priority
 import com.taskapp.data.Task
 import java.text.SimpleDateFormat
@@ -33,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var taskViewModel: TaskViewModel
     private lateinit var taskAdapter: TaskAdapter
     private lateinit var alarmScheduler: AlarmScheduler
+    private lateinit var alarmSoundManager: AlarmSoundManager
     private val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
     private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
     private val dateTimeFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
@@ -48,9 +52,11 @@ class MainActivity : AppCompatActivity() {
 
         taskViewModel = ViewModelProvider(this)[TaskViewModel::class.java]
         alarmScheduler = AlarmScheduler(this)
+        alarmSoundManager = AlarmSoundManager(this)
 
         setupRecyclerView()
         setupFab()
+        setupTestButton()
         observeTasks()
         checkPermissions()
     }
@@ -69,6 +75,25 @@ class MainActivity : AppCompatActivity() {
     private fun setupFab() {
         findViewById<FloatingActionButton>(R.id.fab).setOnClickListener {
             showAddTaskDialog()
+        }
+    }
+
+    private fun setupTestButton() {
+        findViewById<Button>(R.id.testAlarmButton).setOnClickListener {
+            Log.d(TAG, "Test alarm button pressed")
+            
+            // Show audio settings
+            val audioInfo = alarmSoundManager.checkAudioSettings()
+            Toast.makeText(this, "Testing alarm sound...\n$audioInfo", Toast.LENGTH_LONG).show()
+            
+            // Test alarm sound
+            alarmSoundManager.playAlarmSound()
+            
+            // Stop after 5 seconds for testing
+            Handler(Looper.getMainLooper()).postDelayed({
+                alarmSoundManager.stopAlarmSound()
+                Toast.makeText(this, "Test alarm stopped", Toast.LENGTH_SHORT).show()
+            }, 5000)
         }
     }
 

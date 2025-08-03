@@ -32,12 +32,20 @@ class AlarmReceiver : BroadcastReceiver() {
         
         Log.d(TAG, "Alarm received for task $taskId: '$taskTitle'")
 
+        val soundManager = AlarmSoundManager(context)
+        
+        // Check audio settings for debugging
+        val audioInfo = soundManager.checkAudioSettings()
+        Log.d(TAG, "Audio settings when alarm triggered:\n$audioInfo")
+
         createNotificationChannel(context)
-        triggerAlarmSound(context)
+        
+        // Use new sound manager
+        soundManager.playAlarmSound()
         triggerVibration(context)
         showAlarmNotification(context, taskId, taskTitle)
         
-        Log.d(TAG, "Alarm notification shown with sound and vibration for task $taskId")
+        Log.d(TAG, "Alarm triggered with enhanced sound system for task $taskId")
     }
 
     private fun createNotificationChannel(context: Context) {
