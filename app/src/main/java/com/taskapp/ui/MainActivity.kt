@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.Button
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.taskapp.R
+import com.taskapp.data.Priority
 import com.taskapp.data.Task
 import java.text.SimpleDateFormat
 import java.util.*
@@ -62,6 +64,7 @@ class MainActivity : AppCompatActivity() {
         val titleEditText = dialogView.findViewById<TextInputEditText>(R.id.titleEditText)
         val dueDateButton = dialogView.findViewById<Button>(R.id.dueDateButton)
         val selectedDateText = dialogView.findViewById<TextView>(R.id.selectedDateText)
+        val priorityRadioGroup = dialogView.findViewById<RadioGroup>(R.id.priorityRadioGroup)
 
         var selectedDate: Date? = null
 
@@ -79,9 +82,16 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Save") { _, _ ->
                 val title = titleEditText.text.toString().trim()
                 if (title.isNotEmpty()) {
+                    val priority = when (priorityRadioGroup.checkedRadioButtonId) {
+                        R.id.lowPriorityRadio -> Priority.LOW
+                        R.id.highPriorityRadio -> Priority.HIGH
+                        else -> Priority.MEDIUM
+                    }
+                    
                     val task = Task(
                         title = title,
-                        dueDate = selectedDate
+                        dueDate = selectedDate,
+                        priority = priority
                     )
                     taskViewModel.insertTask(task)
                 }

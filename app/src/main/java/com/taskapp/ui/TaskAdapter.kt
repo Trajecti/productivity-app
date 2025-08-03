@@ -6,10 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.taskapp.R
+import com.taskapp.data.Priority
 import com.taskapp.data.Task
 import java.text.SimpleDateFormat
 import java.util.*
@@ -34,6 +36,7 @@ class TaskAdapter(
         private val checkBox: CheckBox = itemView.findViewById(R.id.checkBox)
         private val titleText: TextView = itemView.findViewById(R.id.titleText)
         private val dueDateText: TextView = itemView.findViewById(R.id.dueDateText)
+        private val priorityText: TextView = itemView.findViewById(R.id.priorityText)
 
         fun bind(task: Task) {
             titleText.text = task.title
@@ -56,15 +59,26 @@ class TaskAdapter(
                 }
             }
 
+            // Set priority badge
+            priorityText.text = task.priority.displayName
+            val priorityColor = when (task.priority) {
+                Priority.HIGH -> ContextCompat.getColor(itemView.context, R.color.priority_high)
+                Priority.MEDIUM -> ContextCompat.getColor(itemView.context, R.color.priority_medium)
+                Priority.LOW -> ContextCompat.getColor(itemView.context, R.color.priority_low)
+            }
+            priorityText.background.setTint(priorityColor)
+
             // Style completed tasks
             if (task.isCompleted) {
                 titleText.paintFlags = titleText.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 titleText.alpha = 0.6f
                 dueDateText.alpha = 0.6f
+                priorityText.alpha = 0.6f
             } else {
                 titleText.paintFlags = titleText.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 titleText.alpha = 1.0f
                 dueDateText.alpha = 1.0f
+                priorityText.alpha = 1.0f
             }
 
             checkBox.setOnCheckedChangeListener { _, isChecked ->
