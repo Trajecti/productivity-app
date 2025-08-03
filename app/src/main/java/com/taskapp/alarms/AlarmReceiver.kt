@@ -6,7 +6,12 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -28,20 +33,36 @@ class AlarmReceiver : BroadcastReceiver() {
         Log.d(TAG, "Alarm received for task $taskId: '$taskTitle'")
 
         createNotificationChannel(context)
+        triggerAlarmSound(context)
+        triggerVibration(context)
         showAlarmNotification(context, taskId, taskTitle)
         
-        Log.d(TAG, "Alarm notification shown for task $taskId")
+        Log.d(TAG, "Alarm notification shown with sound and vibration for task $taskId")
     }
 
     private fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = "Task Alarms"
-            val descriptionText = "Notifications for task alarms"
+            val descriptionText = "Alarm notifications for task reminders"
             val importance = NotificationManager.IMPORTANCE_HIGH
+            
+            // Get default alarm sound
+            val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            
+            val audioAttributes = AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .build()
+            
             val channel = NotificationChannel(ALARM_CHANNEL_ID, name, importance).apply {
                 description = descriptionText
                 enableVibration(true)
                 setShowBadge(true)
+                setSound(alarmSound, audioAttributes)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
+                setBypassDnd(true) // Bypass Do Not Disturb
+                vibrationPattern = longArrayOf(0, 1000, 500, 1000, 500, 1000) // Custom vibration pattern
             }
 
             val notificationManager: NotificationManager =
@@ -85,19 +106,79 @@ class AlarmReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Get alarm sound URI
+        val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+
         val builder = NotificationCompat.Builder(context, ALARM_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("⏰ Task Reminder")
+            .setContentTitle("⏰ Task Alarm!")
             .setContentText(taskTitle)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
-            .setAutoCancel(true)
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("⏰ Task Reminder: $taskTitle\n\nTap to open or use actions below."))
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setSound(alarmSound)
+            .setDefaults(NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS)
+            .setAutoCancel(false) // Don't auto-cancel so it stays until user acts
+            .setOngoing(false)
+            .setFullScreenIntent(pendingIntent, true) // Show as full-screen on lock screen
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_notification, "Complete", completePendingIntent)
-            .addAction(R.drawable.ic_notification, "Snooze 10min", snoozePendingIntent)
+            .addAction(R.drawable.ic_notification, "✓ Complete", completePendingIntent)
+            .addAction(R.drawable.ic_notification, "💤 Snooze 10min", snoozePendingIntent)
 
         with(NotificationManagerCompat.from(context)) {
             notify(ALARM_NOTIFICATION_ID + taskId.toInt(), builder.build())
+        }
+    }
+
+    private fun triggerAlarmSound(context: Context) {
+        try {
+            // Get default alarm ringtone
+            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            
+            val ringtone = RingtoneManager.getRingtone(context, alarmUri)
+            ringtone?.play()
+            
+            Log.d(TAG, "Alarm sound triggered")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to play alarm sound", e)
+        }
+    }
+
+    private fun triggerVibration(context: Context) {
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+                vibratorManager.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+
+            if (vibrator.hasVibrator()) {
+                // Create alarm-like vibration pattern: [delay, vibrate, pause, vibrate, ...]
+                val pattern = longArrayOf(0, 1000, 500, 1000, 500, 1000, 500, 1000)
+                
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(
+                        VibrationEffect.createWaveform(pattern, -1), // -1 means don't repeat
+                        AudioAttributes.Builder()
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .build()
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(pattern, -1)
+                }
+                
+                Log.d(TAG, "Vibration triggered")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to trigger vibration", e)
         }
     }
 }
