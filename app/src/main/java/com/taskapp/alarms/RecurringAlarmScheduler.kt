@@ -159,8 +159,8 @@ class RecurringAlarmScheduler(private val context: Context) {
         val alarmTime = Calendar.getInstance()
         
         try {
-            val time = time24Format.parse(timeString)!!
-            val timeCalendar = Calendar.getInstance().apply { time = time }
+            val parsedTime = time24Format.parse(timeString)!!
+            val timeCalendar = Calendar.getInstance().apply { time = parsedTime }
             
             alarmTime.apply {
                 set(Calendar.HOUR_OF_DAY, timeCalendar.get(Calendar.HOUR_OF_DAY))
@@ -188,8 +188,8 @@ class RecurringAlarmScheduler(private val context: Context) {
         val alarmTime = Calendar.getInstance()
         
         try {
-            val time = time24Format.parse(timeString)!!
-            val timeCalendar = Calendar.getInstance().apply { time = time }
+            val parsedTime = time24Format.parse(timeString)!!
+            val timeCalendar = Calendar.getInstance().apply { time = parsedTime }
             
             alarmTime.apply {
                 set(Calendar.HOUR_OF_DAY, timeCalendar.get(Calendar.HOUR_OF_DAY))
