@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.taskapp.R
@@ -17,14 +18,19 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ALARM_CHANNEL_ID = "task_alarms"
         const val ALARM_NOTIFICATION_ID = 2001
+        private const val TAG = "AlarmReceiver"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         val taskId = intent.getLongExtra("task_id", -1)
         val taskTitle = intent.getStringExtra("task_title") ?: "Task Reminder"
+        
+        Log.d(TAG, "Alarm received for task $taskId: '$taskTitle'")
 
         createNotificationChannel(context)
         showAlarmNotification(context, taskId, taskTitle)
+        
+        Log.d(TAG, "Alarm notification shown for task $taskId")
     }
 
     private fun createNotificationChannel(context: Context) {

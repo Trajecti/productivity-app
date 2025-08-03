@@ -1,20 +1,28 @@
 package com.taskapp.ui
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.taskapp.R
+import com.taskapp.alarms.AlarmScheduler
 import com.taskapp.data.Priority
 import com.taskapp.data.Task
 import java.text.SimpleDateFormat
@@ -24,19 +32,27 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var taskViewModel: TaskViewModel
     private lateinit var taskAdapter: TaskAdapter
+    private lateinit var alarmScheduler: AlarmScheduler
     private val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
     private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
     private val dateTimeFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
+    
+    companion object {
+        private const val NOTIFICATION_PERMISSION_REQUEST = 1001
+        private const val TAG = "MainActivity"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         taskViewModel = ViewModelProvider(this)[TaskViewModel::class.java]
+        alarmScheduler = AlarmScheduler(this)
 
         setupRecyclerView()
         setupFab()
         observeTasks()
+        checkPermissions()
     }
 
     private fun setupRecyclerView() {
@@ -108,6 +124,21 @@ class MainActivity : AppCompatActivity() {
                         alarmTime = selectedAlarmTime,
                         priority = priority
                     )
+                    
+                    // Debug logging
+                    selectedAlarmTime?.let { alarmTime ->
+                        Log.d(TAG, "Setting alarm for task '$title' at ${dateTimeFormat.format(alarmTime)}")
+                        val currentTime = Date()
+                        val timeDiff = alarmTime.time - currentTime.time
+                        Log.d(TAG, "Alarm will trigger in ${timeDiff / 1000} seconds")
+                        
+                        if (alarmTime.before(currentTime)) {
+                            Toast.makeText(this@MainActivity, "⚠️ Alarm time is in the past!", Toast.LENGTH_LONG).show()
+                        } else {
+                            Toast.makeText(this@MainActivity, "✅ Alarm set for ${dateTimeFormat.format(alarmTime)}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    
                     taskViewModel.insertTask(task)
                 }
             }
@@ -156,5 +187,56 @@ class MainActivity : AppCompatActivity() {
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
         ).show()
+    }
+
+    private fun checkPermissions() {
+        // Check notification permission (Android 13+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) 
+                != PackageManager.PERMISSION_GRANTED) {
+                
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    NOTIFICATION_PERMISSION_REQUEST
+                )
+            }
+        }
+        
+        // Check exact alarm permission (Android 12+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (!alarmScheduler.canScheduleExactAlarms()) {
+                Toast.makeText(this, "⚠️ Exact alarm permission needed for precise alarms", Toast.LENGTH_LONG).show()
+                Log.w(TAG, "Exact alarm permission not granted")
+            } else {
+                Log.d(TAG, "Exact alarm permission granted")
+            }
+        }
+        
+        Log.d(TAG, "Permissions checked - Notifications: ${hasNotificationPermission()}")
+    }
+    
+    private fun hasNotificationPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true // Permission not required on older versions
+        }
+    }
+    
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        
+        when (requestCode) {
+            NOTIFICATION_PERMISSION_REQUEST -> {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    Toast.makeText(this, "✅ Notification permission granted", Toast.LENGTH_SHORT).show()
+                    Log.d(TAG, "Notification permission granted")
+                } else {
+                    Toast.makeText(this, "❌ Notification permission denied - alarms won't show", Toast.LENGTH_LONG).show()
+                    Log.w(TAG, "Notification permission denied")
+                }
+            }
+        }
     }
 }
