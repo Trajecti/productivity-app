@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Task App</string>
+    <string name="add_task">Add Task</string>
+    <string name="task_title">Task Title</string>
+    <string name="due_date">Due Date</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="no_due_date">No due date</string>
+    <string name="due_today">Due today</string>
+    <string name="due_tomorrow">Due tomorrow</string>
+    <string name="overdue">Overdue</string>
+</resources>
