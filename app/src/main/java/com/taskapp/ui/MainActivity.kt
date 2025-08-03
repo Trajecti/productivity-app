@@ -1,6 +1,7 @@
 package com.taskapp.ui
 
 import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.Button
@@ -24,6 +25,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var taskViewModel: TaskViewModel
     private lateinit var taskAdapter: TaskAdapter
     private val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+    private val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+    private val dateTimeFormat = SimpleDateFormat("MMM dd, yyyy 'at' hh:mm a", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,15 +67,26 @@ class MainActivity : AppCompatActivity() {
         val titleEditText = dialogView.findViewById<TextInputEditText>(R.id.titleEditText)
         val dueDateButton = dialogView.findViewById<Button>(R.id.dueDateButton)
         val selectedDateText = dialogView.findViewById<TextView>(R.id.selectedDateText)
+        val alarmTimeButton = dialogView.findViewById<Button>(R.id.alarmTimeButton)
+        val selectedAlarmText = dialogView.findViewById<TextView>(R.id.selectedAlarmText)
         val priorityRadioGroup = dialogView.findViewById<RadioGroup>(R.id.priorityRadioGroup)
 
         var selectedDate: Date? = null
+        var selectedAlarmTime: Date? = null
 
         dueDateButton.setOnClickListener {
             showDatePicker { date ->
                 selectedDate = date
                 selectedDateText.text = "Due: ${dateFormat.format(date)}"
                 selectedDateText.visibility = TextView.VISIBLE
+            }
+        }
+
+        alarmTimeButton.setOnClickListener {
+            showDateTimePicker { dateTime ->
+                selectedAlarmTime = dateTime
+                selectedAlarmText.text = "Alarm: ${dateTimeFormat.format(dateTime)}"
+                selectedAlarmText.visibility = TextView.VISIBLE
             }
         }
 
@@ -91,6 +105,7 @@ class MainActivity : AppCompatActivity() {
                     val task = Task(
                         title = title,
                         dueDate = selectedDate,
+                        alarmTime = selectedAlarmTime,
                         priority = priority
                     )
                     taskViewModel.insertTask(task)
@@ -107,6 +122,35 @@ class MainActivity : AppCompatActivity() {
             { _, year, month, dayOfMonth ->
                 calendar.set(year, month, dayOfMonth)
                 onDateSelected(calendar.time)
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        ).show()
+    }
+
+    private fun showDateTimePicker(onDateTimeSelected: (Date) -> Unit) {
+        val calendar = Calendar.getInstance()
+        
+        // First show date picker
+        DatePickerDialog(
+            this,
+            { _, year, month, dayOfMonth ->
+                calendar.set(year, month, dayOfMonth)
+                
+                // Then show time picker
+                TimePickerDialog(
+                    this,
+                    { _, hourOfDay, minute ->
+                        calendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
+                        calendar.set(Calendar.MINUTE, minute)
+                        calendar.set(Calendar.SECOND, 0)
+                        onDateTimeSelected(calendar.time)
+                    },
+                    calendar.get(Calendar.HOUR_OF_DAY),
+                    calendar.get(Calendar.MINUTE),
+                    false
+                ).show()
             },
             calendar.get(Calendar.YEAR),
             calendar.get(Calendar.MONTH),

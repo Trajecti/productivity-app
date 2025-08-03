@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -37,6 +38,7 @@ class TaskAdapter(
         private val titleText: TextView = itemView.findViewById(R.id.titleText)
         private val dueDateText: TextView = itemView.findViewById(R.id.dueDateText)
         private val priorityText: TextView = itemView.findViewById(R.id.priorityText)
+        private val alarmIcon: ImageView = itemView.findViewById(R.id.alarmIcon)
 
         fun bind(task: Task) {
             titleText.text = task.title
@@ -68,17 +70,34 @@ class TaskAdapter(
             }
             priorityText.background.setTint(priorityColor)
 
+            // Show alarm icon if task has alarm
+            if (task.alarmTime != null && !task.isCompleted) {
+                alarmIcon.visibility = View.VISIBLE
+                val currentTime = Date()
+                if (task.alarmTime.before(currentTime)) {
+                    // Alarm has passed - show in red
+                    alarmIcon.setColorFilter(ContextCompat.getColor(itemView.context, R.color.priority_high))
+                } else {
+                    // Future alarm - show in normal color
+                    alarmIcon.setColorFilter(ContextCompat.getColor(itemView.context, android.R.color.darker_gray))
+                }
+            } else {
+                alarmIcon.visibility = View.GONE
+            }
+
             // Style completed tasks
             if (task.isCompleted) {
                 titleText.paintFlags = titleText.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 titleText.alpha = 0.6f
                 dueDateText.alpha = 0.6f
                 priorityText.alpha = 0.6f
+                alarmIcon.alpha = 0.6f
             } else {
                 titleText.paintFlags = titleText.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 titleText.alpha = 1.0f
                 dueDateText.alpha = 1.0f
                 priorityText.alpha = 1.0f
+                alarmIcon.alpha = 1.0f
             }
 
             checkBox.setOnCheckedChangeListener { _, isChecked ->

@@ -72,4 +72,20 @@
 
     </RadioGroup>
 
+    <Button
+        android:id="@+id/alarmTimeButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:text="Set Alarm (Optional)"
+        style="@style/Widget.Material3.Button.OutlinedButton" />
+
+    <TextView
+        android:id="@+id/selectedAlarmText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
 </LinearLayout>
